@@ -1,0 +1,26 @@
+import { Router } from 'express';
+import { authenticate, authorize } from '../middleware/auth.js';
+import { asyncHandler } from '../middleware/error.js';
+import { requireFields, normalizeDriveBody } from '../middleware/validate.js';
+import { getProfile, updateProfile } from '../controllers/profileController.js';
+import { createDriveController, deleteDriveController, getDrive, getDrives, updateDriveController } from '../controllers/driveController.js';
+import { applyToDrive, getDriveApplications, getMyApplications, updateApplicationStatus } from '../controllers/applicationController.js';
+import { getSummary } from '../controllers/dashboardController.js';
+import { getBranchAnalytics, getReminders } from '../controllers/analyticsController.js';
+
+const router = Router();
+router.get('/dashboard/summary', authenticate, asyncHandler(getSummary));
+router.get('/profile', authenticate, authorize('student'), asyncHandler(getProfile));
+router.put('/profile', authenticate, authorize('student'), asyncHandler(updateProfile));
+router.get('/drives', authenticate, asyncHandler(getDrives));
+router.get('/drives/:id', authenticate, asyncHandler(getDrive));
+router.post('/drives', authenticate, authorize('officer', 'admin'), normalizeDriveBody, requireFields(['company', 'role', 'description', 'lastDate']), asyncHandler(createDriveController));
+router.put('/drives/:id', authenticate, authorize('officer', 'admin'), normalizeDriveBody, asyncHandler(updateDriveController));
+router.delete('/drives/:id', authenticate, authorize('officer', 'admin'), asyncHandler(deleteDriveController));
+router.post('/applications', authenticate, authorize('student'), requireFields(['driveId']), asyncHandler(applyToDrive));
+router.get('/applications/mine', authenticate, authorize('student'), asyncHandler(getMyApplications));
+router.get('/drives/:driveId/applications', authenticate, authorize('officer', 'admin'), asyncHandler(getDriveApplications));
+router.patch('/applications/:id/status', authenticate, authorize('officer', 'admin'), asyncHandler(updateApplicationStatus));
+router.get('/reminders', authenticate, authorize('student'), asyncHandler(getReminders));
+router.get('/analytics/branches', authenticate, authorize('officer', 'admin'), asyncHandler(getBranchAnalytics));
+export default router;

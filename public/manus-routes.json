@@ -1,0 +1,12 @@
+{
+  "routes": [
+    { "path": "/", "title": "Dashboard" },
+    { "path": "/login", "title": "Sign in" },
+    { "path": "/register", "title": "Create account" },
+    { "path": "/drives", "title": "Placement drives" },
+    { "path": "/drives/:id", "title": "Drive details" },
+    { "path": "/applications", "title": "Applications" },
+    { "path": "/profile", "title": "Student profile" },
+    { "path": "/analytics", "title": "Placement analytics" }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "PlaceMate API",
+    "_postman_id": "d0a2f780-0b8f-4b0e-bc18-placemate2026",
+    "description": "REST API collection for the PlaceMate campus placement tracker. Login requests store access and refresh tokens automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "driveId", "value": "drive-nova" },
+    { "key": "applicationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login · demo student",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);", "if (json.refreshToken) pm.collectionVariables.set('refreshToken', json.refreshToken);", "if (json.user) pm.collectionVariables.set('userId', json.user.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"student@demo.com\",\n  \"password\": \"demo123\"\n}" }, "url": "{{baseUrl}}/api/auth/login" }
+        },
+        {
+          "name": "Register student",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"New Student\",\n  \"email\": \"new.student@example.com\",\n  \"password\": \"demo123\"\n}" }, "url": "{{baseUrl}}/api/auth/register" }
+        },
+        {
+          "name": "Refresh access token",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);", "if (json.refreshToken) pm.collectionVariables.set('refreshToken', json.refreshToken);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }, "url": "{{baseUrl}}/api/auth/refresh" }
+        },
+        {
+          "name": "Current user",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Student workflow",
+      "item": [
+        { "name": "Dashboard summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/dashboard/summary" } },
+        { "name": "Get profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/profile" } },
+        { "name": "Update profile", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"cgpa\": 8.6,\n  \"branch\": \"Computer Science\",\n  \"backlogs\": 0,\n  \"graduationYear\": 2027,\n  \"skills\": [\"React\", \"Node.js\"]\n}" }, "url": "{{baseUrl}}/api/profile" } },
+        { "name": "List drives with eligibility", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/drives" } },
+        { "name": "Eligible reminders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/reminders" } },
+        { "name": "Apply to drive", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"driveId\": \"{{driveId}}\"\n}" }, "url": "{{baseUrl}}/api/applications" } },
+        { "name": "My applications", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/applications/mine" } }
+      ]
+    },
+    {
+      "name": "Officer / admin workflow",
+      "item": [
+        { "name": "List drives", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/drives?status=open" } },
+        { "name": "Create drive · RBAC", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"company\": \"Northstar Labs\",\n  \"role\": \"Product Engineer\",\n  \"description\": \"Build products that help students move with confidence.\",\n  \"minCgpa\": 7.5,\n  \"allowedBranches\": [\"Computer Science\", \"Information Technology\"],\n  \"maxBacklogs\": 0,\n  \"lastDate\": \"2027-01-30\",\n  \"packageLpa\": 11,\n  \"location\": \"Remote\"\n}" }, "url": "{{baseUrl}}/api/drives" } },
+        { "name": "Drive applicants · RBAC", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/drives/{{driveId}}/applications" } },
+        { "name": "Update application status · RBAC", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"interview\",\n  \"note\": \"Interview slot confirmed\"\n}" }, "url": "{{baseUrl}}/api/applications/{{applicationId}}/status" } },
+        { "name": "Branch analytics aggregation", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/analytics/branches" } }
+      ]
+    }
+  ]
+}
